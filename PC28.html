@@ -8,7 +8,9 @@
 <style>
 :root{color-scheme:dark;--gold:#f4d697;--dim:#9fbab1;--line:#e2cc9926;--num:"Avenir Next",Arial,"PingFang SC",sans-serif}
 *{box-sizing:border-box;letter-spacing:0}
-html{background:#071c19}
+html{background:#071c19;overscroll-behavior-x:none}
+@media(pointer:fine){html{scrollbar-gutter:stable}}
+html.peeking,html.peeking body{overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
 body{margin:0;font:15px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#f8f8f0;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button{padding:0;border:none;background:none}
@@ -101,7 +103,7 @@ nav{height:76px}
 .toggle input:checked:before{transform:translateX(17px)}
 .place .card{cursor:zoom-in}
 .place .card.drag{cursor:grabbing}
-html:has(#zoom[open]){overflow:hidden}
+html:has(#zoom[open]){overflow:hidden;overscroll-behavior:none}
 #zoom{padding:0;border:0;overflow:visible;background:none;color:inherit;width:min(80vw,394px,calc((100vh - 210px)*5/7));width:min(80vw,394px,calc((100dvh - 210px)*5/7));max-width:none;max-height:none;outline:none}
 #zoom::backdrop{background:rgba(1,17,14,.96)}
 .zoom-slot{aspect-ratio:5/7}
@@ -151,6 +153,10 @@ td:last-child{font:500 14px system-ui}
 @media(max-width:840px){
 .wrap{width:90%}.suits:before,.suits:after{width:25px}
 }
+@media(any-pointer:coarse){
+  /* Keep the outer cards clear of the phone's edge navigation zone. */
+  .digits{max-width:min(632px,100vw - 2 * max(28px,env(safe-area-inset-left),env(safe-area-inset-right)))}
+}
 @media(max-width:640px){
 .wrap{width:92%}nav{height:63px}.brand{gap:7px;font-size:15px}.brand b{font-size:23px}
 .brand span{padding-left:10px;margin-left:2px;line-height:17px}
@@ -179,7 +185,7 @@ th:first-child,td:first-child{padding-left:3px;width:21%}th:nth-child(3){width:3
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
-<body>
+<body class="hide-rank">
 <!-- Lucide icons
 ISC License
 
@@ -283,7 +289,7 @@ SOFTWARE.
 <svg viewBox="0 0 100 100"><use href="#spade"/></svg><svg viewBox="0 0 100 100"><use href="#heart"/></svg><svg viewBox="0 0 100 100"><use href="#club"/></svg><svg viewBox="0 0 100 100"><use href="#diamond"/></svg>
 </div>
 <div id="result" class="result" aria-live="polite" hidden></div>
-<label class="toggle">显示点数<input type="checkbox" role="switch" id="rank" checked></label>
+<label class="toggle">显示点数<input type="checkbox" role="switch" id="rank" autocomplete="off"></label>
 </div>
 <div class="clock"><div class="label"><svg class="icon"><use href="#Timer"/></svg>下期倒计时</div>
 <div id="countdown" class="time" role="timer"><b>-</b><b>-</b><i>:</i><b>-</b><b>-</b></div></div>
@@ -304,7 +310,7 @@ SOFTWARE.
 <dialog id="zoom" aria-labelledby="zoom-label">
   <div class="zoom-head">
     <span id="zoom-issue"></span>
-    <label class="toggle">显示点数<input type="checkbox" role="switch" id="zoom-rank" checked></label>
+    <label class="toggle">显示点数<input type="checkbox" role="switch" id="zoom-rank" autocomplete="off"></label>
     <button class="tool" id="close-zoom" title="返回牌桌" aria-label="返回牌桌"><svg class="icon"><use href="#X"/></svg></button>
   </div>
   <div class="zoom-slot"></div>
@@ -383,7 +389,7 @@ function face(value,suit){
   const n = value || 10;
   const rank = n===1 ? 'A' : n;
   const mark = (x,y,size,invert=false) => `<use href="#${suit}" transform="translate(${x} ${y}) rotate(${invert?180:0}) scale(${size/100}) translate(-50 -50)"/>`;
-  const corner = `<text class="rank" x="30" y="46" font-family="Georgia,Times New Roman,serif" font-size="42" font-weight="bold" text-anchor="middle" textLength="${rank===10?36:27}" lengthAdjust="spacingAndGlyphs">${rank}</text>${mark(30,74,25)}`;
+  const corner = (x,y,suitY) => `<text class="rank" x="${x}" y="${y}" font-family="Georgia,Times New Roman,serif" font-size="42" font-weight="bold" text-anchor="middle" textLength="${rank===10?36:27}" lengthAdjust="spacingAndGlyphs">${rank}</text>${mark(x,suitY,25)}`;
   let pips = '';
   if(n===1) pips = mark(120,168,119);
   else {
@@ -395,12 +401,24 @@ function face(value,suit){
     for (const y of centers[n]||[]) pips+=mark(120,y,n===3?59:46,y>168);
   }
   return `<rect width="240" height="336" rx="12" fill="url(#paper)"/>
-    <g fill="${suit==='spade'?'#171e24':'#c2233c'}">${corner}<g transform="rotate(180 120 168)">${corner}</g>${pips}</g>`;
+    <g fill="${suit==='spade'?'#171e24':'#c2233c'}">${corner(30,46,74)}${corner(210,319,262)}${pips}</g>`;
 }
 
 const zoom=$('#zoom');
 zoom.append($('.board .bot-link').cloneNode(true));
 let enlarged=null;
+let activeDrag=null;
+function blockPageMove(e){
+  if(activeDrag && e.cancelable)e.preventDefault();
+}
+function cancelDrag(){
+  if(activeDrag)activeDrag.settle();
+}
+window.addEventListener('blur',cancelDrag);
+window.addEventListener('pagehide',cancelDrag);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelDrag();});
+document.addEventListener('touchmove',blockPageMove,{passive:false,capture:true});
+
 const cards = names.map((label,index)=>{
   const place = document.createElement('div');
   place.className='place';
@@ -431,10 +449,19 @@ const cards = names.map((label,index)=>{
     card.describe();
     syncResult();
   }
+  function endDrag(){
+    if(activeDrag!==card)return;
+    const id=card.drag.id;
+    activeDrag=null;
+    card.drag=null;
+    button.classList.remove('drag');
+    document.documentElement.classList.remove('peeking');
+    if(button.hasPointerCapture(id))button.releasePointerCapture(id);
+  }
   function stop(){
-    card.drag = null;
+    endDrag();
     lastTap=0;
-    button.classList.remove('drag','moving');
+    button.classList.remove('moving');
     button.getAnimations().forEach(a=>a.cancel());
   }
   card.describe = () => {
@@ -483,11 +510,13 @@ const cards = names.map((label,index)=>{
     moved=false;
     startX=e.clientX;
     startY=e.clientY;
-    if(card.open || button.classList.contains('moving'))return;
+    if(activeDrag || card.open || button.classList.contains('moving'))return;
+    button.setPointerCapture(e.pointerId);
+    activeDrag=card;
+    document.documentElement.classList.add('peeking');
     const rect=button.getBoundingClientRect();
     card.drag={x:e.clientX,y:e.clientY,w:rect.width,h:rect.height,id:e.pointerId,dx:0,dy:0};
     button.classList.add('drag');
-    button.setPointerCapture(e.pointerId);
   });
   button.addEventListener('pointermove',e=>{
     if(e.isPrimary && e.buttons && Math.hypot(e.clientX-startX,e.clientY-startY)>7)moved=true;
@@ -500,8 +529,7 @@ const cards = names.map((label,index)=>{
   function release(e){
     const d=card.drag;
     if(!d || e.pointerId!==d.id)return;
-    card.drag=null;
-    button.classList.remove('drag');
+    endDrag();
     if(e.type==='pointerup' && Math.hypot(d.dx,d.dy)>26){
       const k=102/Math.max(Math.abs(d.dx),Math.abs(d.dy));
       slide(d.dx*k,d.dy*k);
