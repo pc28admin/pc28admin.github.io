@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PC28 · 开奖台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%2305221f' rx='8'/%3E%3Cpath fill='%23ffda94' d='M20 4C18 9 5 15 6 22Q9 33 19 25L15 34H25L21 25Q31 33 34 22C35 15 22 9 20 4'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--gold:#f4d697;--dim:#9fbab1;--line:#e2cc9926;--num:"Avenir Next",Arial,"PingFang SC",sans-serif}
+*{box-sizing:border-box;letter-spacing:0}
+html{background:#071c19}
+body{margin:0;font:15px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#f8f8f0;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{padding:0;border:none;background:none}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd487;outline-offset:4px}
+[hidden]{display:none!important}
+svg{display:block}
+.icon{height:20px;width:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+.wrap{width:min(920px,92%);margin-inline:auto}
+header{background:#071e1bec;border-bottom:1px solid #e6cd922c}
+nav,.brand,.tools,.status,.label,.stamp,.time,.hist-title,.hist-title span,.value,.caption,.suits,.result{display:flex;align-items:center}
+nav,.hist-title{justify-content:space-between}
+nav{height:76px}
+.brand{gap:12px;white-space:nowrap;margin:0;font-size:17px;font-weight:600}
+.brand svg{width:40px;height:42px}
+.brand b{font:italic 1000 29px/1 Arial,sans-serif;color:var(--gold);transform:scaleX(1.03);-webkit-text-stroke:.7px}
+.brand span{padding-left:16px;border-left:1px solid #f6e3b83a;line-height:20px;margin-left:4px}
+.tools{gap:5px}
+.status{gap:9px;color:#c3dcd0;font-size:13px;margin-right:10px}
+.status:before{content:"";width:7px;height:7px;border-radius:50%;background:#48dc99;box-shadow:0 0 0 4px #42ed9917}
+.status[data-kind=wait]:before{background:#edbd6b;box-shadow:0 0 0 4px #edbd6b17}
+.status[data-kind=off]:before{background:#ff906d;box-shadow:0 0 0 4px #ff906d19}
+.tool{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#d6e4dd;transition:background .2s}
+.tool:hover{background:#ffffff13;color:var(--gold)}
+.tool:disabled svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.felt{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 41%,#126349 0%,#0b4839 44%,#032721 89%);box-shadow:inset 0 -22px 40px #001c163d,inset 0 7px 13px #0014104a;border-bottom:1px solid #dcbf7d63}
+.felt:before{content:"";position:absolute;inset:0;z-index:-1;background-image:var(--grain);mix-blend-mode:overlay;opacity:.135;pointer-events:none}
+.rail{position:absolute;left:50%;top:0;transform:translateX(-50%);height:100%;width:max(1180px,108%);z-index:-1;opacity:.35;mask-image:linear-gradient(#000,transparent 8%,transparent 21%,#000 39%)}
+.board{padding:31px 0 36px}
+.meta{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.label{gap:6px;font-size:14px;color:#d0ded2}
+.label .icon{width:16px;height:16px}
+.issue{font:700 30px/1.25 var(--num);margin:4px 0 5px}
+.issue small{font:500 15px/1 system-ui;margin-left:6px}
+.stamp{gap:7px;font:500 14px/1.5 var(--num);color:#b9cec4}
+.stamp .icon{width:15px;height:15px;margin-right:1px}
+.clock{justify-self:end}
+.clock .label{color:var(--gold);justify-content:flex-end;margin-bottom:9px}
+.time{gap:5px}
+.time b{position:relative;display:grid;place-items:center;width:36px;height:48px;border:1px solid #eaca8859;border-radius:6px;background:linear-gradient(#0c2f27,#061e19);box-shadow:inset 0 2px 6px #0005,0 1px 1px #ffffff1c;font:bold 33px/1 var(--num);color:#ffdf99}
+.time i{font:600 27px/1 var(--num);color:#efc87a;padding:0 1px 4px}
+.mid{display:grid;justify-items:center;align-items:center;grid-template-rows:39px 44px}
+.suits,.result{justify-content:center;gap:10px;color:var(--gold)}
+.suits{opacity:.65}
+.suits:before,.suits:after,.caption:before,.caption:after{content:"";height:1px;width:55px;background:linear-gradient(90deg,transparent,#ecc986b3)}
+.suits:after,.caption:after{transform:scaleX(-1)}
+.suits svg{width:17px;height:17px;fill:currentColor}
+.result{gap:8px;font:600 18px/1.3 var(--num)}
+.result strong{color:#ffdb86;font-size:29px}
+.result small{color:#fbf5e8;font-size:14px}
+.digits{display:grid;grid-template-columns:repeat(3,minmax(0,186px));align-items:start;justify-content:center;gap:clamp(16px,4%,42px);max-width:632px;margin:28px auto 0}
+.place{min-width:0;text-align:center}
+.slot{width:100%;aspect-ratio:5/7}
+.card{position:relative;display:block;isolation:isolate;width:100%;aspect-ratio:5/7;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;border-radius:5% / 3.57%;background:#fbf6e9;overflow:hidden;box-shadow:0 1px #d9d0af,0 3px #beb898,0 5px 6px #061b1473,0 15px 24px -5px #00140fa6;cursor:grab;appearance:none;-webkit-appearance:none}
+.card svg{width:100%;height:100%;position:absolute;inset:0;pointer-events:none;shape-rendering:geometricPrecision;text-rendering:geometricPrecision}
+.back{position:absolute;inset:0;pointer-events:none;background:#fff9e9;clip-path:inset(0);transition:clip-path .26s ease-out}
+.card.drag .back,.card.moving .back{transition:none}
+.card.drag{cursor:grabbing}
+.card.open{cursor:pointer}
+.caption{justify-content:center;gap:10px;margin:19px 0 0;color:#f4dfb3;font-size:14px;font-weight:500}
+.caption:before,.caption:after{width:32px}
+.toggle{display:flex;align-items:center;gap:11px;cursor:pointer;color:#dbe9df;font-size:14px;white-space:nowrap;min-height:44px;user-select:none}
+.toggle input{appearance:none;-webkit-appearance:none;width:40px;height:23px;padding:3px;margin:0;cursor:pointer;border-radius:20px;background:#001e19;box-shadow:inset 0 1px 3px #0005,0 0 0 1px #a6bcb447;transition:background .2s}
+.toggle input:before{content:"";display:block;width:17px;height:17px;border-radius:50%;background:#fffbf2;box-shadow:0 1px 3px #00221969;transition:transform .2s}
+.toggle input:checked{background:#27bb83}
+.toggle input:checked:before{transform:translateX(17px)}
+.place .card{cursor:zoom-in}
+.place .card.drag{cursor:grabbing}
+html:has(#zoom[open]){overflow:hidden}
+#zoom{padding:0;border:0;overflow:visible;background:none;color:inherit;width:min(80vw,394px,calc((100vh - 156px)*5/7));width:min(80vw,394px,calc((100dvh - 156px)*5/7));max-width:none;max-height:none;outline:none}
+#zoom::backdrop{background:rgba(1,17,14,.96)}
+.zoom-slot{aspect-ratio:5/7}
+.zoom-slot .card{box-shadow:0 4px 1px #bfb69c,0 18px 50px #0007}
+.zoom-head,.zoom-nav{display:flex;align-items:center;justify-content:space-between}
+.zoom-head{margin-bottom:16px;font:600 14px/1 var(--num);color:#ebdfbe;gap:10px}
+.zoom-head .toggle{margin-left:auto;font-weight:400}
+@media(max-width:369px){#zoom-issue{display:none}.zoom-head .toggle{margin-left:0}}
+.zoom-nav{margin:24px auto 0;width:min(100%,270px)}
+.zoom-nav .caption{margin:0;font-size:17px;gap:8px}
+.zoom-nav .caption:before,.zoom-nav .caption:after{width:24px}
+#zoom .tool{background:#19342e;border:1px solid #f4d69747;color:var(--gold);width:44px;height:44px}
+#zoom .tool:hover{background:#315147}
+#zoom .tool:active{transform:scale(.96)}
+@media(max-height:490px) and (orientation:landscape){
+  #zoom{width:min(54vw,calc(64dvh));margin:auto}
+  .zoom-head{position:fixed;right:14px;top:12px;margin:0}
+  .zoom-head span{display:none}
+  .zoom-head .toggle{position:fixed;left:12px;top:12px;gap:6px;flex-direction:column}
+  .zoom-nav{position:fixed;inset:50% 16px auto;transform:translateY(-50%);margin:0;width:auto;pointer-events:none}
+  .zoom-nav button{pointer-events:auto}
+  .zoom-nav .caption{display:none}
+}
+#notice{font-size:13px;text-align:center;color:#ffd9a4;margin:0 0 18px}
+.history{padding:22px 0 0}
+.hist-title{width:100%;min-height:40px;margin:0 0 10px}
+.hist-title span{gap:9px;font-weight:600;font-size:17px}
+.hist-title span .icon{color:var(--gold)}
+.hist-title span:last-child{font-size:13px;font-weight:400;color:var(--dim);gap:6px}
+.hist-title span:last-child .icon{width:16px;color:inherit;transition:transform .2s}
+.hist-title[aria-expanded=true] span:last-child .icon{transform:rotate(180deg)}
+table{border-spacing:0;width:100%;text-align:center;table-layout:fixed}
+td,th{padding:0;border-bottom:1px solid #a4bfaf1c}
+th{height:37px;font-size:13px;color:var(--dim);font-weight:400;background:#ffffff05}
+td{height:52px;font:500 15px var(--num);color:#e4ebe6}
+th:first-child,td:first-child{text-align:left;padding-left:16px;width:21%}
+th:nth-child(2){width:19%}
+th:nth-child(3){width:28%}
+td:nth-child(2){color:#afc6ba;font-size:14px}
+td:nth-child(4){font-size:18px;font-weight:700;color:var(--gold)}
+td:last-child{font:500 14px system-ui}
+.value{justify-content:center;gap:9px}
+.value b{display:grid;place-items:center;width:25px;height:28px;background:#f6f3e9;color:#172120;border-radius:4px;font-weight:700;box-shadow:0 1px 0 #c3bdab}
+.value b+b{color:#bd2339}
+.value i{color:#8caa9e;font:normal 13px var(--num)}
+.hide-rank .rank{display:none}
+@media(max-width:840px){
+.wrap{width:90%}.suits:before,.suits:after{width:25px}
+}
+@media(max-width:640px){
+.wrap{width:92%}nav{height:63px}.brand{gap:7px;font-size:15px}.brand b{font-size:23px}
+.brand span{padding-left:10px;margin-left:2px;line-height:17px}
+.brand svg{width:31px;height:34px}.status{font-size:12px;margin-right:5px;gap:6px}
+.tools{gap:0}.tool{width:34px}.tool .icon{width:18px}
+.board{padding:22px 0 25px}.meta{grid-template-columns:1fr 1fr;row-gap:10px}
+.mid{grid-row:2;grid-column:1/-1;display:flex;justify-content:space-between;height:44px}
+.result{font-size:16px;gap:6px}.result strong{font-size:24px}
+.suits{gap:8px}.suits svg{width:14px;height:14px}.suits:before{display:none}.suits:after{width:50px}
+.issue{font-size:24px;margin:3px 0}.issue small{font-size:14px}.label{font-size:12px}.stamp{font-size:12px;gap:5px}.stamp .icon{display:none}
+.time{gap:3px}.time b{width:27px;height:38px;font-size:25px}.time i{font-size:20px}
+.clock .label{margin-bottom:7px}.label .icon{width:14px;height:14px}
+.digits{gap:3%;margin-top:8px}
+.caption{font-size:13px;gap:6px;margin-top:15px}.caption:before,.caption:after{width:17px}
+.toggle{justify-self:center;font-size:13px;gap:9px}
+.toggle input{width:37px;height:21px}.toggle input:before{width:15px;height:15px}.toggle input:checked:before{transform:translateX(16px)}
+.history{padding-top:13px}.hist-title{margin-bottom:4px}.hist-title span{font-size:16px}
+th{font-size:12px;height:34px}td{font-size:13px;height:46px}td:last-child,td:nth-child(2){font-size:12px}
+td:nth-child(4){font-size:16px}.value{gap:3px}.value b{width:18px;height:23px;font-size:13px}.value i{font-size:10px}
+th:first-child,td:first-child{padding-left:3px;width:21%}th:nth-child(3){width:31%}th:nth-child(4){width:12%}
+}
+@media(max-width:375px){
+.brand span{display:none}.stamp{font-size:11px}.time b{width:24px;height:35px;font-size:22px}
+.value{gap:2px}.value b{width:16px}.tool{width:32px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<!-- Lucide icons
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+
+
+The following Lucide icons are derived from the Feather project:
+
+
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="X" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="ChevronLeft" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="ChevronRight" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="CalendarDays" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></symbol>
+<symbol id="Clock3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/></symbol>
+<symbol id="Timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol>
+<symbol id="Maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+<symbol id="Minimize" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></symbol>
+<symbol id="RefreshCw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+<symbol id="ChevronDown" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="History" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+<symbol id="WifiOff" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></symbol>
+<symbol id="RotateCcw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+<path id="spade" d="M50 0C41 17 4 38 4 61C4 85 34 93 47 72Q45 88 33 99H67Q55 88 53 72C66 93 96 85 96 61C96 38 59 17 50 0Z"/>
+<path id="heart" d="M50 98C38 80 1 57 1 29C1 1 35 -7 50 17C65 -7 99 1 99 29C99 57 62 80 50 98Z"/>
+<path id="diamond" d="M50 0Q65 27 91 50Q65 73 50 100Q35 73 9 50Q35 27 50 0"/>
+<path id="club" d="M50 1C28 1 20 25 34 42C-9 27 -7 91 28 83Q39 81 47 70Q45 90 33 98H67Q55 90 53 70Q61 81 72 83C107 91 109 27 66 42C80 25 72 1 50 1"/>
+<linearGradient id="foil" x2=".6" y2="1">
+<stop stop-color="#ffe8a2"/><stop offset=".27" stop-color="#ce934d"/><stop offset=".52" stop-color="#ffedae"/><stop offset=".8" stop-color="#dda453"/><stop offset="1" stop-color="#ffdf92"/>
+</linearGradient>
+<linearGradient id="paper" x2=".52" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f6f0e1"/></linearGradient>
+<radialGradient id="wine"><stop stop-color="#bd293c"/><stop offset="1" stop-color="#71112b"/></radialGradient>
+<clipPath id="back-inset"><rect x="14" y="14" width="212" height="308" rx="4"/></clipPath>
+<g id="engraving"></g>
+</defs>
+</svg>
+<header><nav class="wrap">
+<h1 class="brand">
+<svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-17 22 27)">
+<rect x="5" y="5" width="26" height="35" rx="4" fill="url(#foil)"/></g>
+<g transform="rotate(10 31 26)"><rect x="16" y="7" width="28" height="37" rx="4" fill="url(#foil)" stroke="#09231e" stroke-width="2.6"/>
+<use href="#spade" transform="translate(21 16) scale(.18)" fill="#09231e"/></g></svg>
+<b>PC28</b><span>开奖台</span></h1>
+<div class="tools">
+<span id="status" class="status" role="status" data-kind="wait">连接中</span>
+<button class="tool" id="refresh" title="立即刷新" aria-label="立即刷新"><svg class="icon"><use href="#RefreshCw"/></svg></button>
+<button class="tool" id="expand" title="全屏" aria-label="全屏"><svg class="icon"><use href="#Maximize"/></svg></button>
+</div></nav></header>
+<main>
+<section class="felt" aria-label="开奖牌桌">
+<svg class="rail" viewBox="0 0 1400 570" preserveAspectRatio="none" aria-hidden="true">
+<g stroke="#d8b068" fill="none"><path d="M0 210 Q700 -210 1400 210M0 360 Q700 780 1400 360" stroke-opacity=".4" stroke-width="2"/>
+<path d="M0 217 Q700 -203 1400 217M0 353 Q700 773 1400 353" stroke-opacity=".65"/></g></svg>
+<div class="wrap board">
+<p id="notice" role="alert" hidden></p>
+<div class="meta">
+<div>
+<div class="label">当前期号</div><div class="issue"><span id="issue">-------</span><small>期</small></div>
+<div class="stamp"><svg class="icon"><use href="#CalendarDays"/></svg><span id="date">----/--/--</span><span id="time">--:--:--</span></div>
+</div>
+<div class="mid">
+<div class="suits" id="suits" aria-hidden="true">
+<svg viewBox="0 0 100 100"><use href="#spade"/></svg><svg viewBox="0 0 100 100"><use href="#heart"/></svg><svg viewBox="0 0 100 100"><use href="#club"/></svg><svg viewBox="0 0 100 100"><use href="#diamond"/></svg>
+</div>
+<div id="result" class="result" aria-live="polite" hidden></div>
+<label class="toggle">显示点数<input type="checkbox" role="switch" id="rank" checked></label>
+</div>
+<div class="clock"><div class="label"><svg class="icon"><use href="#Timer"/></svg>下期倒计时</div>
+<div id="countdown" class="time" role="timer"><b>-</b><b>-</b><i>:</i><b>-</b><b>-</b></div></div>
+</div>
+<div class="digits" id="cards"></div>
+</div>
+</section>
+<section class="history wrap" aria-label="往期开奖">
+<button class="hist-title" aria-controls="records" aria-expanded="true"><span><svg class="icon"><use href="#History"/></svg>往期开奖</span><span><span id="count">最近 5 期</span><svg class="icon"><use href="#ChevronDown"/></svg></span></button>
+<table id="records"><thead><tr><th>期号</th><th>开奖时间</th><th>开奖号码</th><th>和值</th><th>组合</th></tr></thead><tbody></tbody></table>
+</section>
+</main>
+<dialog id="zoom" aria-labelledby="zoom-label">
+  <div class="zoom-head">
+    <span id="zoom-issue"></span>
+    <label class="toggle">显示点数<input type="checkbox" role="switch" id="zoom-rank" checked></label>
+    <button class="tool" id="close-zoom" title="返回牌桌" aria-label="返回牌桌"><svg class="icon"><use href="#X"/></svg></button>
+  </div>
+  <div class="zoom-slot"></div>
+  <div class="zoom-nav">
+    <button class="tool" id="previous" title="上一张" aria-label="上一张"><svg class="icon"><use href="#ChevronLeft"/></svg></button>
+    <div class="caption" id="zoom-label" aria-live="polite"></div>
+    <button class="tool" id="next" title="下一张" aria-label="下一张"><svg class="icon"><use href="#ChevronRight"/></svg></button>
+  </div>
+</dialog>
+<script>
+'use strict';
+const $ = selector => document.querySelector(selector);
+const api = 'https://pc28.help/api/kj.json?nbr=6';
+const storageKey = 'pc28:draws:v1';
+const suits = ['spade','heart','diamond'];
+const names = ['第一道','第二道','第三道'];
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let current = null, deadline = 0, busy = false, nextFetch = 0, failures = 0;
+const repeat = (n,fn) => Array.from({length:n},(_,i)=>fn(i)).join('');
+
+// Use a small, repeating noise tile instead of a large texture download.
+function felt(){
+  const tile = document.createElement('canvas');
+  tile.height = tile.width = 184;
+  const ctx = tile.getContext('2d');
+  const image = ctx.createImageData(184,184);
+  for(let i=0;i<image.data.length;i+=4){
+    const tone = Math.random()*255;
+    image.data.set([tone,tone,tone,255],i);
+  }
+  ctx.putImageData(image,0,0);
+  $('.felt').style.setProperty('--grain','url('+tile.toDataURL()+')');
+}
+
+// A single shared engraving, mirrored at the center of the deck.
+function engraving(){
+  const lattice = repeat(25,i=>`M${20*i-220} 0l224 336M${20*i} 0l-224 336`);
+  const rays = repeat(72,i => `<path transform="rotate(${i*5})" d="M0 -50V-${i%2 ? 59 : 66}"/>`);
+  const loops = repeat(24,i => `<ellipse transform="rotate(${i*15})" cx="0" cy="-63" rx="12.5" ry="15"/>`);
+  const petal = `<path d="M0 0C-11 -17 -8 -34 0 -44C8 -34 11 -17 0 0ZM0 -6V-37M-3 -13Q-19 -35 -29 -30Q-24 -16 -3 -13ZM3 -13Q19 -35 29 -30Q24 -16 3 -13Z"/>`;
+  const top = `
+    <path d="M26 125V55Q55 55 55 26H185Q185 55 214 55V125L202 113V62Q180 59 178 38H62Q60 59 38 62V113Z" fill="#7b1226"/>
+    <path d="M31 119V59Q58 56 59 31H181Q182 56 209 59V119"/>
+    <path d="M25 24h23Q46 46 25 48ZM215 24h-23Q194 46 215 48Z"/>
+    <path d="M27 26l11 3-9 9ZM213 26l-11 3 9 9Z" fill="#ffdc8c"/>
+    <path d="M44 105Q80 99 76 69C73 51 48 50 48 73C49 87 68 85 64 72Q61 66 57 72M196 105Q160 99 164 69C167 51 192 50 192 73C191 87 172 85 176 72Q179 66 183 72" stroke-width="2.4"/>
+    <path d="M42 90Q61 98 70 85Q53 84 42 90M198 90Q179 98 170 85Q187 84 198 90" fill="#eec273"/>
+    <path d="M77 47Q91 69 107 72Q100 57 77 47M163 47Q149 69 133 72Q140 57 163 47" fill="#881531"/>
+    <g transform="translate(120 89)" fill="#741026" stroke-width="1.6">${petal}</g>
+    <path d="M120 32l6 7-6 7-6-7Z" fill="#ffdc87"/>
+  `;
+  $('#engraving').innerHTML = `
+    <rect width="240" height="336" rx="12" fill="url(#paper)"/>
+    <rect x="7" y="7" width="226" height="322" rx="7" fill="url(#wine)" stroke="#884521" stroke-width="1.2"/>
+    <path d="${lattice}" clip-path="url(#back-inset)" fill="none" stroke="#ffdc8b" stroke-opacity=".38" stroke-width="1.1"/>
+    <rect x="12" y="12" width="216" height="312" rx="4" fill="none" stroke="url(#foil)" stroke-width="1.8"/>
+    <g fill="none" stroke="#f2c376" stroke-width="1.3">
+      <rect x="17" y="17" width="206" height="302" rx="2" stroke-width="3"/>
+      <rect x="21" y="21" width="198" height="294" rx="2"/>
+      ${top}<g transform="rotate(180 120 168)">${top}</g>
+      <g transform="translate(120 168)">
+        <path d="M0 -88L90 0 0 88 -90 0Z" fill="#721126" stroke-width="2"/>
+        <circle r="79" fill="#86132a" stroke-width="2"/>
+        <g stroke-width="1.35">${loops}</g>
+        <circle r="63"/><circle r="59" fill="#691026"/>
+        <g stroke-width=".95">${rays}</g>
+        <circle r="50" fill="#760e27" stroke-width="2"/>
+        <circle r="45" stroke-dasharray="1 4" stroke-width="2"/>
+        <use href="#spade" transform="translate(-34 -36) scale(.68)" fill="url(#foil)" stroke="none"/>
+        <path d="M0 -24C-5 -14 -24 -4 -21 8Q-19 17 -10 15" stroke="#8c3024" stroke-width="1.5"/>
+      </g>
+    </g>`;
+}
+
+function face(value,suit){
+  const n = value || 10;
+  const rank = n===1 ? 'A' : n;
+  const mark = (x,y,size,invert=false) => `<use href="#${suit}" transform="translate(${x} ${y}) rotate(${invert?180:0}) scale(${size/100}) translate(-50 -50)"/>`;
+  const corner = `<text class="rank" x="30" y="46" font-family="Georgia,Times New Roman,serif" font-size="42" font-weight="bold" text-anchor="middle" textLength="${rank===10?36:27}" lengthAdjust="spacingAndGlyphs">${rank}</text>${mark(30,74,25)}`;
+  let pips = '';
+  if(n===1) pips = mark(120,168,119);
+  else {
+    const rows = n>=9 ? [55,130,206,281] : n>=6 ? [55,168,281] : [55,281];
+    for(const y of rows){
+      for(const x of n<4 ? [120] : [78,162]) pips+=mark(x,y,n<4?59:46,y>168);
+    }
+    const centers = {3:[168],5:[168],7:[111],8:[111,225],9:[168],10:[93,243]};
+    for (const y of centers[n]||[]) pips+=mark(120,y,n===3?59:46,y>168);
+  }
+  return `<rect width="240" height="336" rx="12" fill="url(#paper)"/>
+    <g fill="${suit==='spade'?'#171e24':'#c2233c'}">${corner}<g transform="rotate(180 120 168)">${corner}</g>${pips}</g>`;
+}
+
+const zoom=$('#zoom');
+let enlarged=null;
+const cards = names.map((label,index)=>{
+  const place = document.createElement('div');
+  place.className='place';
+  place.innerHTML = `<div class="slot"><button class="card" type="button" disabled aria-label="${label}" aria-pressed="false" aria-haspopup="dialog" title="单击放大，拖动咪牌">
+    <svg viewBox="0 0 240 336" aria-hidden="true"></svg>
+    <span class="back" aria-hidden="true"><svg viewBox="0 0 240 336"><use href="#engraving"/></svg></span>
+    </button></div><div class="caption">${label}</div>`;
+  $('#cards').append(place);
+  const button = place.querySelector('button');
+  const back = button.querySelector('.back');
+  const card = {button, slot:place.firstElementChild, open:false, drag:null, index};
+  let lastTap=0, lastTouch=0, moved=false, startX, startY;
+  // Keep both SVGs stationary. Each frame clips the back from the original bounds.
+  function mask(x,y){
+    const edges=[y,-x,-y,x].map(v=>Math.min(100,Math.max(0,v))+'%');
+    back.style.clipPath='inset('+edges.join(' ')+')';
+  }
+  function state(open){
+    card.open = open;
+    button.classList.toggle('open',open);
+    button.setAttribute('aria-pressed',String(open));
+    card.describe();
+    syncResult();
+  }
+  function stop(){
+    card.drag = null;
+    lastTap=0;
+    button.classList.remove('drag','moving');
+    button.getAnimations().forEach(a=>a.cancel());
+  }
+  card.describe = () => {
+    if(enlarged===card){
+      button.removeAttribute('aria-haspopup');
+      button.title=card.open?'双击盖牌':'拖动咪牌，双击揭牌';
+    }else{
+      button.setAttribute('aria-haspopup','dialog');
+      button.title=card.open?'单击放大':'单击放大，拖动咪牌';
+    }
+  };
+  card.settle = () => {
+    stop();
+    if(!card.open)mask(0,0);
+  };
+  card.reset = value => {
+    stop();
+    button.classList.add('moving');
+    mask(0,0);
+    button.firstElementChild.innerHTML=face(value,suits[index]);
+    button.disabled=false;
+    state(false);
+    back.getBoundingClientRect();
+    button.classList.remove('moving');
+  };
+  card.flip = open => {
+    if(open===card.open && !card.drag && !button.classList.contains('moving')) return;
+    stop();
+    button.classList.add('moving');
+    const change = () => {
+      mask(open?100:0,0);
+      state(open);
+    };
+    if(reduceMotion.matches){change();button.classList.remove('moving');return;}
+    const turn = button.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(90deg) translateZ(6px)'}],{duration:155,easing:'ease-in',fill:'forwards'});
+    turn.onfinish=()=>{
+      if(turn.playState==='idle')return;
+      change();
+      turn.cancel();
+      const finish = button.animate([{transform:'rotateY(-90deg)'},{transform:'rotateY(0deg)'}],{duration:205,easing:'ease-out'});
+      finish.onfinish=()=>button.classList.remove('moving');
+    };
+  };
+  button.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary || e.button!==0)return;
+    moved=false;
+    startX=e.clientX;
+    startY=e.clientY;
+    if(card.open || button.classList.contains('moving'))return;
+    const rect=button.getBoundingClientRect();
+    card.drag={x:e.clientX,y:e.clientY,w:rect.width,h:rect.height,id:e.pointerId,dx:0,dy:0};
+    button.classList.add('drag');
+    button.setPointerCapture(e.pointerId);
+  });
+  button.addEventListener('pointermove',e=>{
+    if(e.isPrimary && e.buttons && Math.hypot(e.clientX-startX,e.clientY-startY)>7)moved=true;
+    const d=card.drag;
+    if(!d || e.pointerId!==d.id || !moved)return;
+    d.dx=76*(e.clientX-d.x)/d.w;
+    d.dy=76*(e.clientY-d.y)/d.h;
+    mask(d.dx,d.dy);
+  });
+  function release(e){
+    const d=card.drag;
+    if(!d || e.pointerId!==d.id)return;
+    card.drag=null;
+    button.classList.remove('drag');
+    if(e.type==='pointerup' && Math.hypot(d.dx,d.dy)>26){
+      const k=100/Math.max(Math.abs(d.dx),Math.abs(d.dy));
+      mask(d.dx*k,d.dy*k);
+      state(true);
+    }else mask(0,0);
+  }
+  ['pointerup','pointercancel','lostpointercapture'].forEach(name=>button.addEventListener(name,release));
+  // Some mobile browsers suppress dblclick on touch-action:none.
+  button.addEventListener('pointerup',e=>{
+    if(enlarged!==card || e.pointerType!=='touch' || !e.isPrimary)return;
+    lastTouch=performance.now();
+    if(button.classList.contains('moving') || moved){lastTap=0;return;}
+    if(lastTap && lastTouch-lastTap<340)card.flip(!card.open);
+    else lastTap=lastTouch;
+  });
+  button.addEventListener('dblclick',()=>{
+    if(enlarged===card && !moved && (!lastTouch || performance.now()-lastTouch>600))card.flip(!card.open);
+  });
+  button.addEventListener('click',e=>{
+    // A completed drag also generates a click; it must not open the viewer.
+    if(e.detail && moved)return;
+    if(!zoom.open)showCard(index);
+    else if(e.detail===0)card.flip(!card.open);
+  });
+  return card;
+});
+
+// Move the original card so that the viewer and the table share reveal state.
+function returnCard(){
+  const card=enlarged;
+  enlarged=null;
+  card.settle();
+  card.slot.append(card.button);
+  card.describe();
+}
+function showCard(index){
+  if(enlarged)returnCard();
+  enlarged=cards[(index+cards.length)%cards.length];
+  enlarged.settle();
+  enlarged.describe();
+  $('.zoom-slot').append(enlarged.button);
+  $('#zoom-label').textContent=names[enlarged.index];
+  $('#zoom-issue').textContent='第 '+current.nbr+' 期';
+  if(!zoom.open)zoom.showModal();
+  enlarged.button.focus({preventScroll:true});
+}
+function closeZoom(){
+  if(!zoom.open)return;
+  const origin=enlarged.button;
+  zoom.close();
+  returnCard();
+  origin.focus({preventScroll:true});
+}
+$('#close-zoom').onclick=closeZoom;
+$('#previous').onclick=()=>showCard(enlarged.index-1);
+$('#next').onclick=()=>showCard(enlarged.index+1);
+zoom.addEventListener('cancel',e=>{e.preventDefault();closeZoom();});
+zoom.addEventListener('click',e=>{
+  if(e.target!==zoom)return;
+  const r=zoom.getBoundingClientRect();
+  if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom)closeZoom();
+});
+zoom.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight' || e.key==='ArrowLeft'){
+    e.preventDefault();
+    showCard(enlarged.index+(e.key==='ArrowRight'?1:-1));
+  }
+});
+
+function syncResult(){
+  const all = cards.every(c=>c.open);
+  const visible = all && $('#rank').checked;
+  $('#result').hidden=!visible;
+  $('#suits').hidden=visible;
+  $('#result').textContent='';
+  if(visible){
+    $('#result').innerHTML = `<span>${current.values.join(' + ')} =</span><strong>${current.sum}</strong><small>${current.combo}</small>`;
+  }
+  cards.forEach(c=>{
+    const value = c.open && $('#rank').checked ? '，'+current.values[c.index] : '';
+    c.button.setAttribute('aria-label',names[c.index]+value);
+  });
+}
+function showRanks(visible){
+  $('#rank').checked=$('#zoom-rank').checked=visible;
+  document.body.classList.toggle('hide-rank',!visible);
+  syncResult();
+}
+$('#rank').onchange=$('#zoom-rank').onchange=e=>showRanks(e.target.checked);
+$('.hist-title').onclick=e=>{
+  $('#records').hidden=!$('#records').hidden;
+  e.currentTarget.setAttribute('aria-expanded',String(!$('#records').hidden));
+};
+const expand=$('#expand');
+expand.hidden=!document.fullscreenEnabled;
+expand.onclick=async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  }catch{expand.hidden=true;}
+};
+document.addEventListener('fullscreenchange',()=>{
+  const full=!!document.fullscreenElement;
+  expand.title=full?'退出全屏':'全屏';
+  expand.setAttribute('aria-label',expand.title);
+  $('#expand use').setAttribute('href',full?'#Minimize':'#Maximize');
+});
+
+// The dated sample is only used if the first connection fails and no cache exists.
+const sample = [{"nbr":"3524510","time":"17:39:30","date":"2026-12-29","number":"5+3+0"},{"nbr":"3524509","time":"17:36:00","date":"2026-12-29","number":"6+7+9"},{"nbr":"3524508","time":"17:32:30","date":"2026-12-29","number":"4+2+0"},{"nbr":"3524507","time":"17:29:00","date":"2026-12-29","number":"4+3+5"},{"nbr":"3524506","time":"17:25:30","date":"2026-12-29","number":"9+5+5"},{"nbr":"3524505","time":"17:22:00","date":"2026-12-29","number":"4+7+3"}];
+function parseRow(row){
+  if(!row || !/^\d{1,12}$/.test(row.nbr) || !/^\d{4}-\d\d-\d\d$/.test(row.date) ||
+     !/^\d\d:\d\d(:\d\d)?$/.test(row.time) ||
+     !/^\d\s*\+\s*\d\s*\+\s*\d$/.test(String(row.number).trim())) throw Error('数据格式异常');
+  const values=row.number.split('+').map(Number);
+  const sum=values.reduce((a,b)=>a+b,0);
+  return {nbr:String(row.nbr),date:row.date,time:row.time,values,sum,combo:(sum>=14?'大':'小')+(sum%2?'单':'双')};
+}
+function render(rows){
+  if(!Array.isArray(rows) || rows.length===0)throw Error('无数据');
+  const [first,...past] = rows.slice(0,6).map(parseRow);
+  const changed = !current || current.nbr!==first.nbr || current.values.join()!==first.values.join();
+  if(changed)closeZoom();
+  current=first;
+  $('#issue').textContent=first.nbr;
+  $('#date').textContent=first.date.replaceAll('-','/');
+  $('#time').textContent=first.time;
+  if(changed)cards.forEach((c,i)=>c.reset(first.values[i]));
+  const history=past.filter(row=>row.nbr!==first.nbr);
+  $('#count').textContent=history.length?'最近 '+history.length+' 期':'暂无记录';
+  $('tbody').innerHTML=history.map(row=>{
+    const numbers=row.values.map(n=>'<b>'+n+'</b>').join('<i>+</i>');
+    return '<tr><td>'+row.nbr+'</td><td title="'+row.date+'">'+row.time+'</td><td><div class="value">'+numbers+'</div></td><td>'+row.sum+'</td><td>'+row.combo+'</td></tr>';
+  }).join('');
+}
+function statusText(text,kind='',msg=''){
+  $('#status').textContent=text;
+  $('#status').dataset.kind=kind;
+  $('#notice').textContent=msg;
+  $('#notice').hidden=!msg;
+}
+function offline(){
+  let demo=false;
+  if(!current){
+    try{render(JSON.parse(localStorage.getItem(storageKey)));}
+    catch{render(sample);demo=true;}
+  }
+  if(demo || document.body.dataset.demo==='true'){
+    document.body.dataset.demo='true';
+    statusText('历史示例','off','实时接口暂不可用，当前为历史示例。');
+  }else statusText('未连接','off','实时接口暂不可用，当前为上次同步的结果。');
+}
+const clockDigits = Array.from(document.querySelectorAll('#countdown b'));
+function tick(){
+  const seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+  const text=deadline ? String(Math.floor(seconds/60)).padStart(2,'0')+String(seconds%60).padStart(2,'0') : '----';
+  clockDigits.forEach((b,i)=>{if(b.textContent!==text[i])b.textContent=text[i];});
+  if(!busy && !document.hidden && Date.now()>=nextFetch)load();
+}
+async function load(){
+  if(busy)return;
+  busy=true;
+  $('#refresh').disabled=true;
+  $('#status').textContent='同步中';
+  $('#status').dataset.kind='wait';
+  const ctrl=new AbortController();
+  const timeout=setTimeout(()=>ctrl.abort(),8500);
+  try{
+    const response=await fetch(api,{cache:'no-store',signal:ctrl.signal,referrerPolicy:'no-referrer'});
+    if(!response.ok)throw Error('HTTP '+response.status);
+    const json=await response.json();
+    if(json.message!=='success')throw Error('接口异常');
+    render(json.data);
+    document.body.dataset.demo='false';
+    try{ localStorage.setItem(storageKey,JSON.stringify(json.data.slice(0,6))); }catch{}
+    const cd=/^(\d{1,2}):([0-5]\d)$/.exec(json.countdown);
+    const seconds=cd?Number(cd[1])*60+Number(cd[2]):0;
+    deadline=cd ? Date.now()+seconds*1000 : 0;
+    nextFetch=Date.now()+(seconds?Math.min(seconds*1000+350,300000):5000);
+    failures=0;
+    statusText('已同步');
+  }catch{
+    deadline=0;
+    nextFetch=Date.now()+Math.min(60000,5000*2**Math.min(4,failures++));
+    offline();
+  }finally{
+    clearTimeout(timeout);
+    busy=false;
+    $('#refresh').disabled=false;
+    tick();
+  }
+}
+$('#refresh').onclick=load;
+document.addEventListener('visibilitychange',tick);
+window.addEventListener('online',load);
+felt();
+engraving();
+load();
+setInterval(tick,250);
+</script>
+</body>
+</html>
