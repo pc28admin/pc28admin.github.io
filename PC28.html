@@ -62,11 +62,33 @@ nav{height:76px}
 .result strong{color:#ffdb86;font-size:29px}
 .result small{color:#fbf5e8;font-size:14px}
 .digits{display:grid;grid-template-columns:repeat(3,minmax(0,186px));align-items:start;justify-content:center;gap:clamp(16px,4%,42px);max-width:632px;margin:28px auto 0}
+.bot-link{
+  display:flex;align-items:center;justify-content:space-between;
+  width:154px;height:42px;margin:18px auto 0;padding:0 13px 0 8px;
+  border-radius:24px;border:1px solid transparent;
+  background:linear-gradient(#123e34,#082c25) padding-box,
+             linear-gradient(115deg,#b48a4f,#ffe6ae 32%,#ae8443 70%,#edd395) border-box;
+  box-shadow:inset 0 1px 1px #ffffff14,0 3px 9px #00110e55;
+  color:#ffebc6;font:600 15px/1 var(--num);text-decoration:none;
+  touch-action:manipulation;transition:filter .18s,box-shadow .18s;
+}
+.bot-link .icon:first-child{
+  width:26px;height:26px;padding:5px;border-radius:50%;
+  background:linear-gradient(145deg,#fff1c3,#dfac5d);
+  color:#10382e;stroke-width:2;transform:rotate(8deg);
+}
+.bot-link .icon:last-child{width:17px;height:17px;color:#eac586;transition:transform .18s}
+@media(hover:hover){
+  .bot-link:hover{filter:brightness(1.15);box-shadow:0 3px 14px #00130d66}
+  .bot-link:hover .icon:last-child{transform:translate(1px,-1px)}
+}
+.bot-link:active{filter:brightness(.9);box-shadow:inset 0 2px 5px #00120f66}
+.bot-link:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
 .place{min-width:0;text-align:center}
 .slot{width:100%;aspect-ratio:5/7}
 .card{position:relative;display:block;isolation:isolate;width:100%;aspect-ratio:5/7;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;border-radius:5% / 3.57%;background:#fbf6e9;overflow:hidden;box-shadow:0 1px #d9d0af,0 3px #beb898,0 5px 6px #061b1473,0 15px 24px -5px #00140fa6;cursor:grab;appearance:none;-webkit-appearance:none}
 .card svg{width:100%;height:100%;position:absolute;inset:0;pointer-events:none;shape-rendering:geometricPrecision;text-rendering:geometricPrecision}
-.back{position:absolute;inset:0;pointer-events:none;background:#fff9e9;clip-path:inset(0);transition:clip-path .26s ease-out}
+.back{position:absolute;inset:0;pointer-events:none;background:#fff9e9;border-radius:inherit;transform:translate3d(0,0,0);transition:transform .26s ease-out}
 .card.drag .back,.card.moving .back{transition:none}
 .card.drag{cursor:grabbing}
 .card.open{cursor:pointer}
@@ -80,7 +102,7 @@ nav{height:76px}
 .place .card{cursor:zoom-in}
 .place .card.drag{cursor:grabbing}
 html:has(#zoom[open]){overflow:hidden}
-#zoom{padding:0;border:0;overflow:visible;background:none;color:inherit;width:min(80vw,394px,calc((100vh - 156px)*5/7));width:min(80vw,394px,calc((100dvh - 156px)*5/7));max-width:none;max-height:none;outline:none}
+#zoom{padding:0;border:0;overflow:visible;background:none;color:inherit;width:min(80vw,394px,calc((100vh - 210px)*5/7));width:min(80vw,394px,calc((100dvh - 210px)*5/7));max-width:none;max-height:none;outline:none}
 #zoom::backdrop{background:rgba(1,17,14,.96)}
 .zoom-slot{aspect-ratio:5/7}
 .zoom-slot .card{box-shadow:0 4px 1px #bfb69c,0 18px 50px #0007}
@@ -95,7 +117,7 @@ html:has(#zoom[open]){overflow:hidden}
 #zoom .tool:hover{background:#315147}
 #zoom .tool:active{transform:scale(.96)}
 @media(max-height:490px) and (orientation:landscape){
-  #zoom{width:min(54vw,calc(64dvh));margin:auto}
+  #zoom{width:min(54vw,calc((100dvh - 78px)*5/7));margin:auto}
   .zoom-head{position:fixed;right:14px;top:12px;margin:0}
   .zoom-head span{display:none}
   .zoom-head .toggle{position:fixed;left:12px;top:12px;gap:6px;flex-direction:column}
@@ -267,6 +289,11 @@ SOFTWARE.
 <div id="countdown" class="time" role="timer"><b>-</b><b>-</b><i>:</i><b>-</b><b>-</b></div></div>
 </div>
 <div class="digits" id="cards"></div>
+<a class="bot-link" href="https://t.me/soAdmin_bot" target="_blank" rel="noopener noreferrer" title="Telegram @soAdmin_bot">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
+  Telegram
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+</a>
 </div>
 </section>
 <section class="history wrap" aria-label="往期开奖">
@@ -372,6 +399,7 @@ function face(value,suit){
 }
 
 const zoom=$('#zoom');
+zoom.append($('.board .bot-link').cloneNode(true));
 let enlarged=null;
 const cards = names.map((label,index)=>{
   const place = document.createElement('div');
@@ -385,10 +413,16 @@ const cards = names.map((label,index)=>{
   const back = button.querySelector('.back');
   const card = {button, slot:place.firstElementChild, open:false, drag:null, index};
   let lastTap=0, lastTouch=0, moved=false, startX, startY;
-  // Keep both SVGs stationary. Each frame clips the back from the original bounds.
-  function mask(x,y){
-    const edges=[y,-x,-y,x].map(v=>Math.min(100,Math.max(0,v))+'%');
-    back.style.clipPath='inset('+edges.join(' ')+')';
+  // Move only the unshadowed back, snapping the artwork to physical pixels.
+  function slide(x,y){
+    const d=card.drag;
+    if(d){
+      const ratio=window.devicePixelRatio || 1;
+      const snap=px=>Math.round(px*ratio)/ratio;
+      back.style.transform='translate3d('+snap(x*d.w/100)+'px,'+snap(y*d.h/100)+'px,0)';
+    }else{
+      back.style.transform='translate3d('+x+'%,'+y+'%,0)';
+    }
   }
   function state(open){
     card.open = open;
@@ -414,12 +448,12 @@ const cards = names.map((label,index)=>{
   };
   card.settle = () => {
     stop();
-    if(!card.open)mask(0,0);
+    if(!card.open)slide(0,0);
   };
   card.reset = value => {
     stop();
     button.classList.add('moving');
-    mask(0,0);
+    slide(0,0);
     button.firstElementChild.innerHTML=face(value,suits[index]);
     button.disabled=false;
     state(false);
@@ -431,7 +465,7 @@ const cards = names.map((label,index)=>{
     stop();
     button.classList.add('moving');
     const change = () => {
-      mask(open?100:0,0);
+      slide(open?102:0,0);
       state(open);
     };
     if(reduceMotion.matches){change();button.classList.remove('moving');return;}
@@ -461,7 +495,7 @@ const cards = names.map((label,index)=>{
     if(!d || e.pointerId!==d.id || !moved)return;
     d.dx=76*(e.clientX-d.x)/d.w;
     d.dy=76*(e.clientY-d.y)/d.h;
-    mask(d.dx,d.dy);
+    slide(d.dx,d.dy);
   });
   function release(e){
     const d=card.drag;
@@ -469,10 +503,10 @@ const cards = names.map((label,index)=>{
     card.drag=null;
     button.classList.remove('drag');
     if(e.type==='pointerup' && Math.hypot(d.dx,d.dy)>26){
-      const k=100/Math.max(Math.abs(d.dx),Math.abs(d.dy));
-      mask(d.dx*k,d.dy*k);
+      const k=102/Math.max(Math.abs(d.dx),Math.abs(d.dy));
+      slide(d.dx*k,d.dy*k);
       state(true);
-    }else mask(0,0);
+    }else slide(0,0);
   }
   ['pointerup','pointercancel','lostpointercapture'].forEach(name=>button.addEventListener(name,release));
   // Some mobile browsers suppress dblclick on touch-action:none.
